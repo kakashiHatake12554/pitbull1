@@ -16,14 +16,7 @@ export function Logo({ className, inverted = false, onClick }: { className?: str
         )}
       >
         American Pitbull
-      </span>
-      <span
-        className={cn(
-          'mt-1 text-[0.6rem] font-medium uppercase tracking-[0.5em]',
-          inverted ? 'text-primary-foreground/70' : 'text-muted-foreground',
-        )}
-      >
-        Terrier
+        <span className="block">Terrier</span>
       </span>
     </Link>
   )
