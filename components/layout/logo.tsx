@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
@@ -7,11 +8,12 @@ export function Logo({ className, inverted = false, onClick }: { className?: str
       href="/"
       onClick={onClick}
       aria-label="American Pitbull Terrier, home"
-      className={cn('inline-flex flex-col items-start leading-none', className)}
+      className={cn('inline-flex items-center gap-2 leading-none sm:gap-3', className)}
     >
+      <Image src="/logo-shield.png" alt="" width={64} height={64} priority className="size-11 shrink-0 lg:size-16" />
       <span
         className={cn(
-          'font-display text-[1.35rem] tracking-[-0.01em] sm:text-2xl',
+          'font-display text-center text-base leading-[1.1] tracking-[-0.01em] sm:text-2xl sm:leading-[1.1]',
           inverted ? 'text-primary-foreground' : 'text-primary',
         )}
       >
