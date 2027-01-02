@@ -5,7 +5,8 @@ import { FormField, fieldAria, inputClass, selectClass, textareaClass } from '@/
 import { LoadingButton } from '@/components/forms/loading-button'
 import { StatusMessage } from '@/components/forms/status-message'
 import { Button } from '@/components/ui/button'
-import { hasErrors, required, simulateSubmission, validateEmail, validateMessage, validatePhone, type FieldErrors } from '@/lib/validation'
+import { sendContact } from '@/services/public'
+import { hasErrors, required, validateEmail, validateMessage, validatePhone, type FieldErrors } from '@/lib/validation'
 
 type Field = 'name' | 'email' | 'phone' | 'subject' | 'message'
 type Values = Record<Field, string>
@@ -18,6 +19,7 @@ export function ContactForm() {
   const [errors, setErrors] = useState<FieldErrors<Field>>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle')
   const formRef = useRef<HTMLFormElement>(null)
+  const [failure, setFailure] = useState('')
 
   const set = (field: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = e.target.value
@@ -41,17 +43,18 @@ export function ContactForm() {
       return
     }
     setStatus('submitting')
-    await simulateSubmission()
-    setStatus('success')
+    setFailure('')
+    const sent = await sendContact(values).catch(() => ({ ok: false, error: 'Could not send. Try again.' }))
+    if (!sent.ok) setFailure(sent.error ?? '')
+    setStatus(sent.ok ? 'success' : 'idle')
   }
 
   if (status === 'success') {
     return (
       <div className="flex flex-col gap-6">
-        <StatusMessage variant="success" title="Message ready to send">
+        <StatusMessage variant="success" title="Message sent">
           <p>
-            Thanks, {values.name.split(' ')[0]}. Your message passed validation. This website is a frontend
-            demonstration, so it has not been delivered to the business.
+            Thanks, {values.name.split(' ')[0]}. We have received your message and will get back to you.
           </p>
         </StatusMessage>
         <Button
@@ -72,6 +75,11 @@ export function ContactForm() {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      {failure && (
+        <StatusMessage variant="error" title="Not sent">
+          <p>{failure}</p>
+        </StatusMessage>
+      )}
       <div className="grid gap-6 sm:grid-cols-2">
         <FormField id="name" label="Name" required error={errors.name}>
           <input {...fieldAria('name', errors.name)} autoComplete="name" value={values.name} onChange={set('name')} className={inputClass} />
@@ -96,7 +104,7 @@ export function ContactForm() {
       </div>
       <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-muted-foreground sm:max-w-sm">
-          Frontend demonstration: messages are validated but not sent.
+          We use your details only to reply to you.
         </p>
         <LoadingButton loading={status === 'submitting'} loadingText="Sending…">
           Send message

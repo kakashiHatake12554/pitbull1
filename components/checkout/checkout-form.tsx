@@ -13,11 +13,11 @@ import { StatusMessage } from '@/components/forms/status-message'
 import { buttonVariants } from '@/components/ui/button'
 import { formatUSD } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { placeOrder } from '@/services/public'
 import {
   US_STATES,
   hasErrors,
   required,
-  simulateSubmission,
   validateEmail,
   validatePhone,
   validateZip,
@@ -58,6 +58,7 @@ export function CheckoutForm() {
   const [submitting, setSubmitting] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const [failure, setFailure] = useState('')
 
   const set = (field: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const value = e.target.value
@@ -75,13 +76,14 @@ export function CheckoutForm() {
       return
     }
     setSubmitting(true)
-    await simulateSubmission()
-    setConfirmation({
-      reference: `DEMO-${Date.now().toString(36).toUpperCase().slice(-6)}`,
-      items,
-      subtotal,
-      email: values.email.trim(),
-    })
+    setFailure('')
+    const sent = await placeOrder(values, items.map(({ productId, quantity, selectedOptions }) => ({ productId, quantity, selectedOptions }))).catch(() => null)
+    if (!sent?.ok) {
+      setFailure(sent?.error ?? 'Your order could not be sent. Please try again.')
+      setSubmitting(false)
+      return
+    }
+    setConfirmation({ reference: sent.reference!, items, subtotal: sent.subtotal!, email: values.email.trim() })
     clearCart()
     setSubmitting(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -90,11 +92,10 @@ export function CheckoutForm() {
   if (confirmation) {
     return (
       <div className="mx-auto flex max-w-2xl flex-col gap-8">
-        <StatusMessage variant="success" title="Demonstration order complete">
+        <StatusMessage variant="success" title="Order received">
           <p>
-            Reference <span className="font-semibold text-foreground">{confirmation.reference}</span>. This checkout is a
-            frontend demonstration: no payment was taken, no order was placed and no email was sent to{' '}
-            {confirmation.email}.
+            Reference <span className="font-semibold text-foreground">{confirmation.reference}</span>. No payment has been
+            taken. We will contact you at {confirmation.email} to confirm the total and arrange payment.
           </p>
         </StatusMessage>
         <div className="rounded-lg bg-card p-6 ring-1 ring-border">
@@ -130,6 +131,13 @@ export function CheckoutForm() {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-10 lg:grid-cols-12">
+      {failure && (
+        <div className="lg:col-span-12">
+          <StatusMessage variant="error" title="Order not sent">
+            <p>{failure}</p>
+          </StatusMessage>
+        </div>
+      )}
       <div className="flex flex-col gap-10 lg:col-span-7">
         <fieldset className="flex flex-col gap-6">
           <legend className="mb-6 font-display text-xl font-semibold text-primary">Customer details</legend>
@@ -181,8 +189,7 @@ export function CheckoutForm() {
             Payment
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Online payment is not enabled on this demonstration website. No card details are requested, collected or
-            stored. Payment will be connected when the store goes live.
+            No payment is taken online and no card details are collected. We will contact you to arrange payment.
           </p>
         </section>
       </div>
@@ -196,8 +203,8 @@ export function CheckoutForm() {
           <div className="border-t border-border pt-4">
             <CartSummary subtotal={subtotal} />
           </div>
-          <LoadingButton loading={submitting} loadingText="Placing demo order…" className="sm:w-full">
-            Place demo order
+          <LoadingButton loading={submitting} loadingText="Sending order…" className="sm:w-full">
+            Send order request
           </LoadingButton>
           <Link href="/cart" className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline">
             Edit cart

@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { siteConfig } from '@/data/site'
 
-export function AnnouncementBar() {
-  const { text, link } = siteConfig.announcement
+export function AnnouncementBar({ text }: { text: string }) {
+  const { link } = siteConfig.announcement
   return (
     <div className="bg-primary text-primary-foreground">
       <p className="container-page py-2.5 text-center text-xs tracking-[0.06em]">

@@ -4,7 +4,7 @@ import { PuppyCard } from '@/components/puppies/puppy-card'
 import { ProductCard } from '@/components/shop/product-card'
 import { EmptyState } from '@/components/shared/empty-state'
 import { inputClass } from '@/components/forms/form-field'
-import { getCategoryName, getProducts, getPuppies } from '@/lib/api'
+import { getProducts, getPuppies } from '@/lib/api'
 
 export const metadata: Metadata = {
   title: 'Search',
@@ -22,7 +22,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const puppyResults = term
     ? puppies.filter((p) => matches([p.name, p.coatColor, p.sex, ...(p.personality ?? [])].join(' ')))
     : []
-  const productResults = term ? products.filter((p) => matches(`${p.name} ${getCategoryName(p.category)}`)) : []
+  const productResults = term ? products.filter((p) => matches(`${p.name} ${p.categoryName}`)) : []
   const total = puppyResults.length + productResults.length
 
   return (

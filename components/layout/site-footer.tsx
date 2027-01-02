@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { NewsletterForm } from '@/components/forms/newsletter-form'
 import { Logo } from '@/components/layout/logo'
 import { adoptionNav, legalNav, supportNav } from '@/data/navigation'
-import { categories } from '@/data/categories'
+import { contactDetails, shopCategories } from '@/lib/db/site'
 import { siteConfig } from '@/data/site'
 import type { NavLink } from '@/lib/types'
 
@@ -23,8 +23,10 @@ function FooterColumn({ title, links }: { title: string; links: NavLink[] }) {
   )
 }
 
-export function SiteFooter() {
-  const shopLinks: NavLink[] = categories.slice(0, 5).map((c) => ({ label: c.shortName, href: `/shop/${c.slug}` }))
+export async function SiteFooter() {
+  const contact = await contactDetails()
+  const social = [['Instagram', contact.instagram], ['Facebook', contact.facebook], ['YouTube', contact.youtube]].filter(([, href]) => href)
+  const shopLinks: NavLink[] = (await shopCategories()).slice(0, 5).map((c) => ({ label: c.shortName, href: `/shop/${c.slug}` }))
   shopLinks.push({ label: 'All products', href: '/shop' })
   const aboutLinks: NavLink[] = [
     { label: 'About us', href: '/about' },
@@ -42,10 +44,10 @@ export function SiteFooter() {
             American Pit Bull Terrier puppies, and the things they need as they grow.
           </p>
           <NewsletterForm id="footer-newsletter" />
-          <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Social media (links coming soon)">
-            {siteConfig.social.map((s) => (
-              <li key={s.label} className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                {s.label} <span className="sr-only">(link coming soon)</span>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Social media">
+            {social.map(([label, href]) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noreferrer" className="text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">{label}</a>
               </li>
             ))}
           </ul>

@@ -2,23 +2,23 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { PageHeader } from '@/components/layout/page-header'
-import { articles } from '@/data/journal'
+import { getArticles } from '@/lib/api'
 
 type Props = { params: Promise<{ slug: string }> }
 
-export function generateStaticParams() {
-  return articles.map((a) => ({ slug: a.slug }))
+export async function generateStaticParams() {
+  return (await getArticles()).map((a) => ({ slug: a.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const a = articles.find((x) => x.slug === slug)
+  const a = (await getArticles()).find((x) => x.slug === slug)
   return a ? { title: a.title, description: a.excerpt } : { title: 'Article not found' }
 }
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params
-  const a = articles.find((x) => x.slug === slug)
+  const a = (await getArticles()).find((x) => x.slug === slug)
   if (!a) notFound()
   return (
     <>

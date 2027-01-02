@@ -2,7 +2,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { AddToCartButton } from '@/components/shop/add-to-cart-button'
 import { WishlistButton } from '@/components/wishlist/wishlist-provider'
-import { getCategoryName } from '@/data/categories'
 import { formatUSD } from '@/lib/format'
 import type { Product } from '@/lib/types'
 
@@ -39,7 +38,7 @@ export function ProductCard({ product }: { product: Product }) {
         </span>
       </Link>
       <div className="flex flex-1 flex-col gap-1">
-        <p className="text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">{getCategoryName(product.category)}</p>
+        <p className="text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">{product.categoryName}</p>
         <h3 className="text-pretty font-display text-lg leading-snug text-foreground">
           <Link href={`/products/${product.slug}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
             {product.name}

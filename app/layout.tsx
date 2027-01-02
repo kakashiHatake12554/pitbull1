@@ -4,11 +4,13 @@ import { Cormorant_Garamond, DM_Sans } from 'next/font/google'
 import { CartProvider } from '@/components/cart/cart-provider'
 import { CartDrawer } from '@/components/cart/cart-drawer'
 import { SiteHeader } from '@/components/layout/site-header'
+import { SiteOnly } from '@/components/layout/site-only'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { Toaster } from '@/components/ui/sonner'
 import { WishlistProvider } from '@/components/wishlist/wishlist-provider'
 import { siteConfig } from '@/data/site'
 import { getSearchIndex } from '@/lib/api'
+import { siteContent } from '@/lib/db/site'
 import './globals.css'
 
 const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' })
@@ -68,16 +70,24 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </a>
         <CartProvider>
         <WishlistProvider>
-          <SiteHeader searchIndex={await getSearchIndex()} />
+          <SiteOnly>
+            <SiteHeader searchIndex={await getSearchIndex()} announcement={(await siteContent()).announcement} />
+          </SiteOnly>
           <main id="main-content" className="flex-1">
             {children}
           </main>
-          <SiteFooter />
-          <CartDrawer />
+          <SiteOnly>
+            <SiteFooter />
+            <CartDrawer />
+          </SiteOnly>
           <Toaster position="bottom-center" />
         </WishlistProvider>
         </CartProvider>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NODE_ENV === 'production' && (
+          <SiteOnly>
+            <Analytics />
+          </SiteOnly>
+        )}
       </body>
     </html>
   )

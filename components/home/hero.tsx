@@ -2,9 +2,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
+import { siteContent } from '@/lib/db/site'
 import { cn } from '@/lib/utils'
 
-export function Hero() {
+export async function Hero() {
+  const { heroTitle, heroText } = await siteContent()
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-secondary">
       {/* Phones: photo above the text so the puppy stays visible. Wider screens: photo behind it. */}
@@ -22,10 +24,10 @@ export function Hero() {
       <div className="container-page flex flex-col items-start gap-5 py-10 md:min-h-[42rem] md:justify-center md:gap-6">
         <p className="eyebrow">Puppies · Gear · Care</p>
         <h1 id="hero-title" className="max-w-xl text-balance text-5xl leading-[1.02] md:text-7xl">
-          Loyal dogs deserve a good start.
+          {heroTitle}
         </h1>
         <p className="max-w-md leading-relaxed text-muted-foreground md:text-lg">
-          Meet our American Pit Bull Terrier puppies, and shop sturdy essentials for every stage of their lives.
+          {heroText}
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/puppies" className={cn(buttonVariants({ size: 'xl' }))}>

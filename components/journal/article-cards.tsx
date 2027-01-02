@@ -1,8 +1,9 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { articles } from '@/data/journal'
+import { getArticles } from '@/lib/api'
 
-export function ArticleCards() {
+export async function ArticleCards() {
+  const articles = await getArticles()
   return (
     <ul className="grid gap-x-6 gap-y-12 md:grid-cols-3">
       {articles.map((a) => (

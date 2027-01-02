@@ -23,17 +23,7 @@ export interface Puppy {
   images: ImageAsset[]
 }
 
-export type CategorySlug =
-  | 'collars-leashes'
-  | 'harnesses'
-  | 'toys'
-  | 'beds'
-  | 'feeding'
-  | 'grooming'
-  | 'clothing'
-  | 'health-hygiene'
-  | 'training'
-  | 'travel'
+export type CategorySlug = string
 
 export interface Category {
   slug: CategorySlug
@@ -48,7 +38,17 @@ export interface ProductOption {
   values: string[]
 }
 
+export interface Article {
+  slug: string
+  title: string
+  tag: string
+  excerpt: string
+  image: string
+  body: string[]
+}
+
 export interface Product {
+  categoryName?: string
   id: string
   slug: string
   name: string

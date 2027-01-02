@@ -13,7 +13,7 @@ export default function CheckoutPage() {
     <>
       <PageHeader
         title="Checkout"
-        description="This checkout is a frontend demonstration. No payment is taken and no order is placed."
+        description="Send your order request. No payment is taken online."
         crumbs={[{ label: 'Cart', href: '/cart' }, { label: 'Checkout' }]}
       />
       <div className="container-page py-12 md:py-16">

@@ -31,7 +31,7 @@ function Count({ value }: { value: number }) {
   )
 }
 
-export function SiteHeader({ searchIndex }: { searchIndex: SearchEntry[] }) {
+export function SiteHeader({ searchIndex, announcement }: { searchIndex: SearchEntry[]; announcement: string }) {
   const pathname = usePathname()
   const { itemCount, hydrated, setDrawerOpen } = useCart()
   const { items: wishlist } = useWishlist()
@@ -40,7 +40,7 @@ export function SiteHeader({ searchIndex }: { searchIndex: SearchEntry[] }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <AnnouncementBar />
+      <AnnouncementBar text={announcement} />
       <div className="container-page flex h-18 items-center justify-between gap-2 md:h-20">
         <button type="button" className={cn(iconBtn, 'lg:hidden')} aria-label="Open menu" onClick={() => setMenuOpen(true)}>
           <Menu className="size-5" aria-hidden="true" />

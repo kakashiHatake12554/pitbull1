@@ -46,7 +46,7 @@ export default async function HomePage() {
 
       <section aria-labelledby="categories-title" className="container-page flex flex-col gap-10 py-16 md:py-24">
         <SectionHeading id="categories-title" eyebrow="The shop" title="Everyday essentials" action={<ViewAll href="/shop">Browse the shop</ViewAll>} />
-        <ShopCategories categories={categories.filter((c) => homeCategorySlugs.includes(c.slug))} />
+        <ShopCategories categories={[...categories.filter((c) => homeCategorySlugs.includes(c.slug)), ...categories.filter((c) => !homeCategorySlugs.includes(c.slug))].slice(0, 8)} />
       </section>
 
       <section aria-labelledby="featured-title" className="container-page flex flex-col gap-10 pb-16 md:pb-24">

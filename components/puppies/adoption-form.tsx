@@ -6,11 +6,11 @@ import { FormField, fieldAria, inputClass, selectClass, textareaClass } from '@/
 import { LoadingButton } from '@/components/forms/loading-button'
 import { StatusMessage } from '@/components/forms/status-message'
 import { Button } from '@/components/ui/button'
+import { sendEnquiry } from '@/services/public'
 import {
   US_STATES,
   hasErrors,
   required,
-  simulateSubmission,
   validateEmail,
   validateMessage,
   validatePhone,
@@ -59,6 +59,7 @@ export function AdoptionForm({ puppies, defaultPuppy }: { puppies: PuppyOption[]
   const [errors, setErrors] = useState<FieldErrors<Field>>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const formRef = useRef<HTMLFormElement>(null)
+  const [failure, setFailure] = useState('')
 
   const set = (field: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const value = e.target.value
@@ -76,22 +77,18 @@ export function AdoptionForm({ puppies, defaultPuppy }: { puppies: PuppyOption[]
       return
     }
     setStatus('submitting')
-    try {
-      await simulateSubmission()
-      setStatus('success')
-    } catch {
-      setStatus('error')
-    }
+    const sent = await sendEnquiry(values).catch(() => ({ ok: false, error: 'Please try again.' }))
+    if (!sent.ok) setFailure(sent.error ?? '')
+    setStatus(sent.ok ? 'success' : 'error')
   }
 
   if (status === 'success') {
     const puppyName = puppies.find((p) => p.slug === values.puppy)?.name
     return (
       <div className="flex flex-col gap-6">
-        <StatusMessage variant="success" title="Enquiry ready to send">
+        <StatusMessage variant="success" title="Enquiry sent">
           <p>
-            Thank you, {values.fullName.split(' ')[0]}. Your enquiry{puppyName ? ` about ${puppyName}` : ''} passed
-            validation. This website is a frontend demonstration, so your enquiry has not been sent to the business yet.
+            Thank you, {values.fullName.split(' ')[0]}. We have received your enquiry{puppyName ? ` about ${puppyName}` : ''} and will be in touch.
           </p>
         </StatusMessage>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -122,7 +119,7 @@ export function AdoptionForm({ puppies, defaultPuppy }: { puppies: PuppyOption[]
 
       {status === 'error' && (
         <StatusMessage variant="error" title="Something went wrong">
-          <p>Your enquiry could not be processed. Please try again.</p>
+          <p>{failure}</p>
         </StatusMessage>
       )}
 
@@ -188,7 +185,7 @@ export function AdoptionForm({ puppies, defaultPuppy }: { puppies: PuppyOption[]
 
       <div className="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-muted-foreground sm:max-w-sm">
-          This is a frontend demonstration. Submitting will not send your details anywhere.
+          We use your details only to review and answer your enquiry.
         </p>
         <LoadingButton loading={status === 'submitting'} loadingText="Submitting…">
           Submit enquiry

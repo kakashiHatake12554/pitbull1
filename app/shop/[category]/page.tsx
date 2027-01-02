@@ -11,7 +11,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
   const { category } = await params
-  const cat = getCategoryBySlug(category)
+  const cat = await getCategoryBySlug(category)
   if (!cat) return { title: 'Category not found' }
   return {
     title: `${cat.name} for American Pit Bull Terriers`,
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
 
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params
-  const cat = getCategoryBySlug(category)
+  const cat = await getCategoryBySlug(category)
   if (!cat) notFound()
   const [products, categories] = await Promise.all([getProductsByCategory(cat.slug), getCategories()])
 

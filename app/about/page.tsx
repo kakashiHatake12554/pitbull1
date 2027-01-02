@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { PageHeader } from '@/components/layout/page-header'
 import { buttonVariants } from '@/components/ui/button'
+import { siteContent } from '@/lib/db/site'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
@@ -27,7 +28,8 @@ const principles = [
   },
 ]
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { about } = await siteContent()
   return (
     <>
       <PageHeader
@@ -48,10 +50,7 @@ export default function AboutPage() {
               American Pitbull Terrier brings together two things: individual puppies looking for responsible, loving
               homes, and an online shop of accessories chosen for the breed’s strength, energy and short coat.
             </p>
-            <p className="rounded-lg border border-dashed border-input bg-card p-5 text-sm leading-relaxed text-muted-foreground">
-              [Business story to be provided: how the business started, who runs it and where it is based. This
-              placeholder should be replaced with details supplied by the business.]
-            </p>
+            {about && <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{about}</p>}
           </div>
           <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
             <Image

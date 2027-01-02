@@ -44,11 +44,6 @@ export function hasErrors(errors: Record<string, string | undefined>) {
   return Object.values(errors).some(Boolean)
 }
 
-/** Simulates network latency for frontend-only demonstration submissions. */
-export function simulateSubmission(ms = 1100) {
-  return new Promise<void>((resolve) => setTimeout(resolve, ms))
-}
-
 export const US_STATES = [
   'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
   'District of Columbia', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas',
